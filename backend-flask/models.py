@@ -115,7 +115,8 @@ class Profesional(db.Model):
     )
 
     def verificar_contrasena(self, password):
-         return check_password_hash(self.contraseña, password)
+        # return check_password_hash(self.contraseña, password)
+        return self.contraseña == password
 
     def to_dict(self):
         return {
@@ -136,7 +137,7 @@ class Profesional(db.Model):
 
 
 
-# ✅  MODELO: Cliente
+#  MODELO: Cliente
 class Cliente(db.Model):
     __tablename__ = 'clientes'
 
@@ -165,7 +166,7 @@ class Cliente(db.Model):
         }
 
 
-# ✅ NUEVO MODELO: Cita
+# NUEVO MODELO: Cita
 class Cita(db.Model):
     __tablename__ = 'cita'
 
@@ -219,8 +220,7 @@ class Modalidad(db.Model):
     nombre = db.Column(db.String(50), nullable=False)
     estado_id = db.Column(db.Boolean, default=True)
 
-    # ✅ Quita esta línea
-    # horarios = db.relationship('Horario', backref='modalidad', lazy=True)
+    
 
     def to_dict(self):
         return {

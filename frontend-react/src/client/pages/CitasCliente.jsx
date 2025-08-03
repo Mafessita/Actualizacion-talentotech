@@ -16,7 +16,6 @@ const CitasCliente = () => {
     }
   }, [isLoading, isAuthorized, navigate]);
 
-  // Nueva función para cancelar
   const cancelarCita = async (id) => {
     if (!window.confirm("¿Seguro que deseas cancelar esta cita?")) return;
 
@@ -30,7 +29,6 @@ const CitasCliente = () => {
 
       alert("Cita cancelada correctamente");
 
-      // Recargar citas luego de cancelar
       cargarCitas();
 
     } catch (error) {

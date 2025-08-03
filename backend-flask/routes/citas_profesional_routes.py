@@ -1,12 +1,10 @@
 from flask import Blueprint, request, jsonify
 from models import Profesional, Cita
-from db import db  # Asegúrate de tener esto correctamente importado
+from db import db  
 from flask_cors import cross_origin
 
-# Crear el Blueprint
 citas_profesional_bp = Blueprint("citas_profesional", __name__)
 
-# Ruta para obtener las citas del profesional por cédula
 @citas_profesional_bp.route("/citas/profesional", methods=["GET"])
 @cross_origin()
 def get_citas_por_profesional():

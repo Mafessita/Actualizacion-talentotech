@@ -13,24 +13,20 @@ from routes.cliente_perfil import cliente_perfil_bp;
 from routes.clientes import clientes_bp
 from routes.citas import citas_bp
 from routes.profesionales import profesional_bp
-
-
-
-
 from routes.servicio_profesional import servicio_profesional_bp
+from routes.login_profesional import login_profesional_bp
+from routes.profesional import profesional_
+from routes.citas_profesional import citas_profesional_bp
 from flask_jwt_extended import JWTManager
 from sqlalchemy import text
 from datetime import timedelta
 from flask_cors import CORS
-
 from sqlalchemy.exc import OperationalError
 
-# ✅ Configurar CORS correctamente (una sola vez)
 CORS(app, 
      origins=['http://localhost:5173'], 
      supports_credentials=True)
 
-# ✅ Configurar JWT con cookies
 app.config['JWT_SECRET_KEY'] = 'tu-clave-secreta-muy-segura'
 app.config['JWT_TOKEN_LOCATION'] = ['cookies']
 app.config['JWT_ACCESS_COOKIE_PATH'] = '/'
@@ -39,10 +35,9 @@ app.config['JWT_COOKIE_HTTPONLY'] = True
 app.config['JWT_COOKIE_SAMESITE'] = 'Lax'  
 app.config['JWT_ACCESS_COOKIE_NAME'] = 'access_token'
 app.config['JWT_ACCESS_TOKEN_EXPIRES'] = timedelta(hours=1)
-app.config['JWT_COOKIE_CSRF_PROTECT'] = False  # Solo para desarrollo
+app.config['JWT_COOKIE_CSRF_PROTECT'] = False  
 
 
-# ✅ Único decorador JWT
 jwt = JWTManager(app)
 
 @jwt.user_identity_loader
@@ -50,7 +45,6 @@ def user_identity_lookup(admin_id):
     return str(admin_id)
 
 
-# ✅ Registrar rutas
 
 app.register_blueprint(servicios_bp)
 app.register_blueprint(admin_bp)
@@ -70,15 +64,19 @@ app.register_blueprint(citas_bp)
 app.register_blueprint(login_cliente_bp)
 app.register_blueprint(cliente_perfil_bp)
 
+# rutas profesional
+app.register_blueprint(profesional_)
+app.register_blueprint(login_profesional_bp)
+app.register_blueprint(citas_profesional_bp, url_prefix="/profesional")
 
-# ✅ Verificar conexión y crear tablas
+# Verificar conexión y crear tablas
 with app.app_context():
     try:
         db.session.execute(text('SELECT 1'))
-        print("✅ Conexión a la base de datos establecida correctamente.")
+        print("Conexión a la base de datos establecida correctamente.")
         db.create_all()
     except OperationalError as e:
-        print("❌ Error al conectar a la base de datos:")
+        print("Error al conectar a la base de datos:")
         print(e)
 
 

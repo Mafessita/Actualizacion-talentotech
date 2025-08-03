@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
 export default function useAutorizarProfesional() {
-  const [user, setUser] = useState({});
+  const [profesional, setProfesional] = useState({});
   const [isLoading, setIsLoading] = useState(true);
   const [isAuthorized, setIsAuthorized] = useState(false);
 
@@ -12,20 +12,16 @@ export default function useAutorizarProfesional() {
     })
       .then(res => {
         if (!res.ok) throw new Error("No autorizado");
+        setIsAuthorized(true);
         return res.json();
       })
-      .then(data => {
-        setUser(data);
-        setIsAuthorized(true);
-      })
+      .then(data => setProfesional(data))
       .catch(err => {
-        console.error("Error al obtener perfil profesional:", err);
+        console.error("Error al obtener el perfil:", err);
         setIsAuthorized(false);
       })
-      .finally(() => {
-        setIsLoading(false);
-      });
+      .finally(() => setIsLoading(false));
   }, []);
 
-  return { user, isLoading, isAuthorized };
+  return { profesional, isLoading, isAuthorized };
 }

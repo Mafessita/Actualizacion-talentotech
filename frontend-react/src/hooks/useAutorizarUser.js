@@ -9,7 +9,7 @@ const [isAuthorized, setIsAuthorized] = useState(false);
   useEffect(() => {
     fetch("http://localhost:5000/cliente/perfil", {
       method: "GET",
-      credentials: "include", // Importante para enviar cookies (por ejemplo, de sesión)
+      credentials: "include", 
     })
       .then(res => {
         if (!res.ok) throw new Error("No autorizado");

@@ -1,90 +1,101 @@
-import { useState } from "react";
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+
 export default function LoginProfesional() {
+  const [email, setEmail] = useState('');
+  const [contrasena, setContrasena] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
-const [correo, setCorreo] = useState('');
-const [contraseña, setContrasena] = useState('');
-const navigate = useNavigate();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
 
-const handleSubmit = async (e) => {
-e.preventDefault();
-try{
-const res = await fetch ("http://localhost:5000/login/profesional",
-  {
-    method: 'POST',
-    headers: {
-        'Content-Type': 'application/json'
-    },
-    credentials: "include",
-    body: JSON.stringify({correo, contraseña})
-  }
-);
-const data = await res.json();
-   if (!res.ok) {
-        alert(data.error || 'Error al iniciar sesión');
+    try {
+      const res = await fetch('http://localhost:5000/profesional/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        credentials: 'include', // Para JWT en cookies
+        body: JSON.stringify({ email, contrasena })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || 'Error al iniciar sesión');
         return;
       }
 
       // Login exitoso
       navigate('/profesional');
-      
+
     } catch (err) {
       console.error('Error:', err);
-      alert('Error de red. Intenta más tarde.');
+      setError('Error de red. Intenta más tarde.');
+    } finally {
+      setLoading(false);
     }
-}
+  };
 
-return(
+  return (
+    <div className="bg-white min-h-screen flex items-center justify-center px-4">
+      <div className="flex w-full max-w-5xl shadow-lg rounded-xl overflow-hidden">
+        {/* Imagen izquierda */}
+        <div className="hidden md:flex w-1/2 bg-[#004B3E] items-center justify-center p-8">
+          <img src="/doctor-login.png" alt="Login Profesional" className="w-full" />
+        </div>
 
-<div className="bg-gradient-to-r from-blue-100 to-purple-200 min-h-screen flex items-center justify-center">
+        {/* Formulario */}
+        <div className="w-full md:w-1/2 bg-white p-10">
+          <h2 className="text-3xl font-bold text-gray-800 mb-4">Inicio de Sesión - Profesional</h2>
 
-<div className="bg-white shadow-lg rounded-xl p-8 max-w-sm w-full">
-  <div className="text-center mb-6">
-    <h1 className="text-3xl font-bold text-blue-700">Bienvenido Doctor</h1>
-    <p className="text-sm text-gray-500">Ingresa tus credenciales</p>
-  </div>
-<form  className="space-y-5" onSubmit={handleSubmit}>
-    <div>
-      <label htmlFor="correo" className="block text-sm font-medium text-gray-700 mb-1">Correo</label>
-      <input 
-      type="email" 
-      value={correo}
-      onChange={(e) => setCorreo(e.target.value)}
-      name="correo" 
-      id="correo" 
-      required
-      className="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-400 focus:outline-none"/>
+          {error && (
+            <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+              {error}
+            </div>
+          )}
+
+          <form className="space-y-5" onSubmit={handleSubmit}>
+            <div>
+              <label className="text-sm font-medium text-gray-700">Email</label>
+              <input
+                type="email"
+                placeholder="Ingresa tu email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full mt-1 px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                required
+                disabled={loading}
+              />
+            </div>
+
+            <div>
+              <label className="text-sm font-medium text-gray-700">Contraseña</label>
+              <input
+                type="password"
+                placeholder="Ingresa tu contraseña"
+                value={contrasena}
+                onChange={(e) => setContrasena(e.target.value)}
+                className="w-full mt-1 px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+                required
+                disabled={loading}
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-green-600 text-white py-2 rounded-md hover:bg-green-700 transition duration-200 disabled:bg-gray-400"
+            >
+              {loading ? 'Iniciando sesión...' : 'Iniciar sesión'}
+            </button>
+          </form>
+        </div>
+      </div>
     </div>
-
-    <div>
-      <label htmlFor="contraseña" className="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
-      <input 
-      type="password" 
-      name="contraseña" 
-      id="contraseña" 
-      value={contraseña}
-      onChange={(e) => setContrasena(e.target.value)}
-      required 
-      className="w-full border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-blue-400 focus:outline-none"/>
-    </div>
-
-    <p className="text-red-600 text-sm"></p>
-
-
-    <button 
-    type="submit"
-    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg shadow">
-      Ingresar
-    </button>
-</form>
-  <div className="text-center mt-6 text-sm text-gray-400">
-    &copy; 2025 Tu Clínica. Todos los derechos reservados.
-  </div>
-</div>
-
-</div>
-
-);
-
-
+  );
 }
