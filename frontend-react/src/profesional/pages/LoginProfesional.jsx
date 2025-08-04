@@ -8,38 +8,38 @@ export default function LoginProfesional() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
+ const handleSubmit = async (e) => {
+  e.preventDefault();
+  setError('');
+  setLoading(true);
 
-    try {
-      const res = await fetch('http://localhost:5000/profesional/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        credentials: 'include', // Para JWT en cookies
-        body: JSON.stringify({ email, contrasena })
-      });
+  try {
+    const res = await fetch('http://localhost:5000/login_profesional/profesional/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include', // Para enviar y recibir cookies
+      body: JSON.stringify({ email, contrasena }),
+    });
 
-      const data = await res.json();
+    const data = await res.json();
 
-      if (!res.ok) {
-        setError(data.error || 'Error al iniciar sesión');
-        return;
-      }
-
-      // Login exitoso
-      navigate('/profesional');
-
-    } catch (err) {
-      console.error('Error:', err);
-      setError('Error de red. Intenta más tarde.');
-    } finally {
-      setLoading(false);
+    if (!res.ok) {
+      setError(data.error || 'Error al iniciar sesión');
+      return;
     }
-  };
+
+    // Login exitoso, navegar a panel profesional
+    navigate('/profesional');
+
+  } catch (err) {
+    console.error('Error:', err);
+    setError('Error de red. Intenta más tarde.');
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="bg-white min-h-screen flex items-center justify-center px-4">

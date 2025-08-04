@@ -1,4 +1,5 @@
 from flask import Blueprint, request, jsonify
+from flask_jwt_extended import jwt_required, get_jwt_identity
 from models import Cita, Cliente, Horario
 from db import db
 from datetime import datetime
@@ -88,3 +89,17 @@ def cancelar_cita(id):
     except Exception as e:
         db.session.rollback()
         return jsonify({"error": str(e)}), 500
+
+
+@citas_bp.route('/profesional/citas', methods=['GET'])
+@jwt_required()
+def obtener_citas_profesional():
+    identidad = get_jwt_identity()
+
+    if not identidad or identidad.get("rol") != "profesional":
+        return jsonify({"error": "No autorizado"}), 401
+
+    profesional_id = identidad["id"]
+    citas = Cita.query.filter_by(profesionales_id=profesional_id).filter(Cita.estado != 'cancelada').all()
+
+    return jsonify([cita.to_dict() for cita in citas]), 200

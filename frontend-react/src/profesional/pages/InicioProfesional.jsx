@@ -1,53 +1,107 @@
-import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import useAutorizarProfesional from "../hooks/useAutorizarProfesional";
-import useCitasProfesional from "../hooks/useCitasProfesional";
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
-const CitasProfesional = () => {
-  const { isLoading, isAuthorized, profesional } = useAutorizarProfesional();
-  const { citas, cargarCitas } = useCitasProfesional();
+export default function InicioProfesional() {
+  const [citas, setCitas] = useState([]);
+  const [error, setError] = useState('');
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!isLoading && !isAuthorized) {
-      navigate("/profesional/login");
-    }
-  }, [isLoading, isAuthorized]);
+    obtenerCitas();
+  }, []);
 
-  if (isLoading) return <p>Cargando...</p>;
+  const obtenerCitas = async () => {
+    try {
+      const res = await fetch('http://localhost:5000/profesional/citas', {
+        method: 'GET',
+        credentials: 'include',
+      });
+
+      if (!res.ok) {
+        throw new Error('No autorizado o error al obtener citas');
+      }
+
+      const data = await res.json();
+      setCitas(data);
+    } catch (err) {
+      console.error(err);
+      setError('Error al cargar las citas');
+    }
+  };
+
+  // Función logout
+  const handleLogout = async () => {
+    try {
+      const res = await fetch('http://localhost:5000/login_profesional/profesional/logout', {
+        method: 'POST',
+        credentials: 'include',
+      });
+
+      if (res.ok) {
+        navigate('/profesional/login');
+      } else {
+        setError('Error al cerrar sesión');
+      }
+    } catch (err) {
+      console.error(err);
+      setError('Error de red al cerrar sesión');
+    }
+  };
 
   return (
-    <div className="bg-gray-100 font-sans min-h-screen">
-      <Navbar nombre={profesional.nombre} />
-      <div className="container mx-auto p-4">
-        <h1 className="text-2xl font-bold mb-4">Mis citas asignadas</h1>
-        <table className="w-full table-auto border border-gray-300 text-sm">
-          <thead className="bg-blue-100">
-            <tr>
-              <th className="px-2 py-1 border">Fecha</th>
-              <th className="px-2 py-1 border">Hora Inicio</th>
-              <th className="px-2 py-1 border">Hora Fin</th>
-              <th className="px-2 py-1 border">Cliente</th>
-              <th className="px-2 py-1 border">Servicio</th>
-              <th className="px-2 py-1 border">Sede</th>
-            </tr>
-          </thead>
-          <tbody>
-            {citas.map((cita) => (
-              <tr key={cita.id} className="text-center">
-                <td className="border px-2 py-1">{cita.fecha}</td>
-                <td className="border px-2 py-1">{cita.hora_inicio}</td>
-                <td className="border px-2 py-1">{cita.hora_fin}</td>
-                <td className="border px-2 py-1">{cita.paciente}</td>
-                <td className="border px-2 py-1">{cita.servicio}</td>
-                <td className="border px-2 py-1">{cita.sede}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+    <div className="min-h-screen bg-gray-100">
+      {/* Navbar */}
+      <nav className="bg-green-700 text-white px-6 py-4 flex justify-between items-center shadow-md">
+        <h1 className="text-2xl font-bold">Sistema de Citas - Profesional</h1>
+        <div>
+          <button
+            onClick={handleLogout}
+            className="bg-green-900 px-4 py-2 rounded hover:bg-green-800 transition"
+          >
+            Logout
+          </button>
+        </div>
+      </nav>
+
+      {/* Contenido */}
+      <main className="max-w-6xl mx-auto p-6">
+        <h2 className="text-xl font-semibold mb-4">Mis Citas</h2>
+
+        {error && (
+          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6">
+            {error}
+          </div>
+        )}
+
+        {citas.length === 0 ? (
+          <p className="text-gray-600">No tienes citas asignadas.</p>
+        ) : (
+          <div className="overflow-x-auto shadow rounded-lg bg-white">
+            <table className="min-w-full table-auto">
+              <thead className="bg-green-600 text-white">
+                <tr>
+                  <th className="px-6 py-3 text-left text-sm font-semibold">Fecha</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold">Hora</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold">Cliente</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold">Servicio</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold">Sede</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200">
+                {citas.map(cita => (
+                  <tr key={cita.id} className="hover:bg-green-50">
+                    <td className="px-6 py-4 whitespace-nowrap">{cita.fecha}</td>
+                    <td className="px-6 py-4 whitespace-nowrap">{`${cita.hora_inicio} - ${cita.hora_fin}`}</td>
+                    <td className="px-6 py-4 whitespace-nowrap">{cita.cliente}</td>
+                    <td className="px-6 py-4 whitespace-nowrap">{cita.servicio}</td>
+                    <td className="px-6 py-4 whitespace-nowrap">{cita.sede}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </main>
     </div>
   );
-};
-
-export default CitasProfesional;
+}

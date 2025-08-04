@@ -1,5 +1,4 @@
 from db import app, db
-from flask_cors import CORS
 from routes.servicios import servicios_bp
 from routes.estados import estados_bp
 from routes.estado_profesional import estado_bp
@@ -23,10 +22,11 @@ from datetime import timedelta
 from flask_cors import CORS
 from sqlalchemy.exc import OperationalError
 
-CORS(app, 
-     origins=['http://localhost:5173'], 
-     supports_credentials=True)
-
+CORS(
+    app,
+    origins=["http://localhost:5173"], ## o "*" (no recomendado)
+    supports_credentials=True
+)
 app.config['JWT_SECRET_KEY'] = 'tu-clave-secreta-muy-segura'
 app.config['JWT_TOKEN_LOCATION'] = ['cookies']
 app.config['JWT_ACCESS_COOKIE_PATH'] = '/'
@@ -66,8 +66,8 @@ app.register_blueprint(cliente_perfil_bp)
 
 # rutas profesional
 app.register_blueprint(profesional_)
-app.register_blueprint(login_profesional_bp)
-app.register_blueprint(citas_profesional_bp, url_prefix="/profesional")
+app.register_blueprint(login_profesional_bp, url_prefix="/login_profesional")
+app.register_blueprint(citas_profesional_bp, url_prefix='/profesional')
 
 # Verificar conexión y crear tablas
 with app.app_context():
